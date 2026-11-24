@@ -34,8 +34,8 @@ const UpdateCustomerMeter = ({
   const dispatch = useDispatch<AppDispatch>();
 
   const categoryOptions = [
-    { value: "Domestic", label: "Domestic - 31.75" },
-    { value: "TIER ONE", label: "TIER ONE - 60.50" },
+    { value: "Domestic", label: "Domestic - 32.98" },
+    { value: "TIER ONE", label: "TIER ONE - 68.50" },
     { value: "TIER TWO", label: "TIER TWO - 55.25" },
     { value: "TIER THREE", label: "TIER THREE - 50.75" },
     { value: "CAT-29.37", label: "CAT-29.37 - 29.37" },
