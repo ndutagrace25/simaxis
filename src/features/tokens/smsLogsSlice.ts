@@ -26,11 +26,20 @@ export interface SmsLogRow {
   last_error: string | null;
   last_attempt_at: string | null;
   next_retry_at: string | null;
+  delivery_status: string | null;
+  delivery_code: string | null;
+  delivered_at: string | null;
+  delivery_tat: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface SmsLogSummary {
+  delivered: number;
+  not_delivered: number;
+  blocked: number;
+  awaiting_report: number;
+  delivery_breakdown: { status: string; count: number }[];
   sent: number;
   failed: number;
   retrying: number;
@@ -44,6 +53,7 @@ export interface SmsLogSummary {
 
 export interface SmsLogFilters {
   status?: string;
+  delivery?: string;
   search?: string;
   start_date?: string;
   end_date?: string;
@@ -129,6 +139,7 @@ export default smsLogsSlice.reducer;
 export const buildSmsLogParams = (filters: SmsLogFilters) => {
   const params = new URLSearchParams();
   if (filters.status) params.set("status", filters.status);
+  if (filters.delivery) params.set("delivery", filters.delivery);
   if (filters.search) params.set("search", filters.search);
   if (filters.start_date) params.set("start_date", filters.start_date);
   if (filters.end_date) params.set("end_date", filters.end_date);

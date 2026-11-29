@@ -24,19 +24,79 @@ const SOURCE_LABELS: Record<SmsLogRow["source"], string> = {
   manual_resend: "Manual Resend",
 };
 
-type DisplayStatus = "Sent" | "Retrying" | "Failed" | "Sending";
+// "Accepted" only means Advanta took the message; the Delivery column says
+// whether it actually reached the phone.
+type DisplayStatus = "Accepted" | "Retrying" | "Failed" | "Sending";
 
 const displayStatus = (log: SmsLogRow): DisplayStatus => {
-  if (log.status === "sent") return "Sent";
+  if (log.status === "sent") return "Accepted";
   if (log.status === "failed") return log.next_retry_at ? "Retrying" : "Failed";
   return "Sending";
 };
 
 const STATUS_COLORS: Record<DisplayStatus, string> = {
-  Sent: "success",
+  Accepted: "cyan",
   Retrying: "warning",
   Failed: "error",
   Sending: "processing",
+};
+
+// Advanta delivery report statuses
+// (https://developers.advantasms.com/sms-api/delivery-status.html)
+const DELIVERY_INFO: Record<string, { label: string; color: string; tip: string }> = {
+  DeliveredToTerminal: {
+    label: "Delivered",
+    color: "success",
+    tip: "Delivered to the customer's phone.",
+  },
+  "SenderName Blacklisted": {
+    label: "Blocked by customer",
+    color: "error",
+    tip: "The customer has blocked SI-MAXIS or turned off promotional messages on Safaricom.",
+  },
+  AbsentSubscriber: {
+    label: "Inactive number",
+    color: "error",
+    tip: "The Safaricom number is invalid or inactive.",
+  },
+  DeliveryImpossible: {
+    label: "Undeliverable",
+    color: "error",
+    tip: "The number is inactive or blocked.",
+  },
+  Unknown: {
+    label: "Unreachable",
+    color: "volcano",
+    tip: "Airtel/Telkom number is unreachable, inactive or invalid.",
+  },
+  SentToNetwork: {
+    label: "With network",
+    color: "processing",
+    tip: "Handed to the network; the phone may be off or out of coverage. Still waiting for confirmation.",
+  },
+  Scheduled: {
+    label: "Queued",
+    color: "processing",
+    tip: "Queued at Advanta.",
+  },
+};
+
+const deliveryInfo = (log: SmsLogRow) => {
+  if (log.status !== "sent") return null;
+  if (!log.delivery_status) {
+    return {
+      label: "Awaiting report",
+      color: "default",
+      tip: "Advanta accepted it; waiting for the delivery report.",
+    };
+  }
+  return (
+    DELIVERY_INFO[log.delivery_status] || {
+      label: log.delivery_status,
+      color: "default",
+      tip: log.delivery_status,
+    }
+  );
 };
 
 const displayPhone = (log: SmsLogRow) =>
@@ -60,15 +120,18 @@ const SummaryCard = ({
   label,
   value,
   className,
+  hint,
 }: {
   label: string;
   value: number;
   className: string;
+  hint?: string;
 }) => (
-  <div className="col-6 col-md-3 p-1">
+  <div className="col-6 col-md p-1">
     <div className="border rounded p-3 h-100 bg-white">
       <small className="text-muted d-block">{label}</small>
       <span className={`fs-4 fw-bold ${className}`}>{value}</span>
+      {hint && <small className="text-muted d-block">{hint}</small>}
     </div>
   </div>
 );
@@ -149,6 +212,25 @@ const SmsLogsTable = () => {
         );
       },
     },
+    {
+      title: "Delivery",
+      key: "delivery",
+      render: (_: unknown, log: SmsLogRow) => {
+        const info = deliveryInfo(log);
+        if (!info) return <span className="text-muted">—</span>;
+        return (
+          <Tooltip
+            title={
+              log.delivered_at
+                ? `${info.tip} (${formatDate(log.delivered_at)})`
+                : info.tip
+            }
+          >
+            <Tag color={info.color}>{info.label}</Tag>
+          </Tooltip>
+        );
+      },
+    },
     { title: "Attempts", dataIndex: "attempts", key: "attempts" },
     {
       title: "Advanta Reason",
@@ -157,7 +239,7 @@ const SmsLogsTable = () => {
         const reason = displayReason(log);
         return reason ? (
           <Tooltip title={log.last_error || reason}>
-            <span className="d-inline-block text-truncate" style={{ maxWidth: 220 }}>
+            <span className="d-inline-block text-truncate" style={{ maxWidth: 180 }}>
               {reason}
             </span>
           </Tooltip>
@@ -169,6 +251,7 @@ const SmsLogsTable = () => {
     {
       title: "",
       key: "actions",
+      fixed: "right",
       render: (_: unknown, log: SmsLogRow) =>
         log.status === "failed" ? (
           <Button
@@ -206,6 +289,8 @@ const SmsLogsTable = () => {
         "Source",
         "Status",
         "Attempts",
+        "Delivery",
+        "Delivered At",
         "Advanta Reason",
         "Advanta Message ID",
         "Token",
@@ -218,6 +303,8 @@ const SmsLogsTable = () => {
         SOURCE_LABELS[log.source],
         displayStatus(log),
         log.attempts,
+        deliveryInfo(log)?.label || "",
+        formatDate(log.delivered_at),
         displayReason(log),
         log.message_id,
         log.token,
@@ -257,22 +344,56 @@ const SmsLogsTable = () => {
       {summary && (
         <div className="row g-0 mb-3">
           <SummaryCard label="Total" value={summary.total} className="text-dark" />
-          <SummaryCard label="Sent" value={summary.sent} className="text-success" />
           <SummaryCard
-            label="Retrying"
-            value={summary.retrying}
-            className="text-warning"
+            label="Delivered"
+            value={summary.delivered}
+            className="text-success"
           />
-          <SummaryCard label="Failed" value={summary.failed} className="text-danger" />
+          <SummaryCard
+            label="Not delivered"
+            value={summary.not_delivered}
+            className="text-danger"
+            hint={
+              summary.blocked
+                ? `${summary.blocked} blocked by customer`
+                : undefined
+            }
+          />
+          <SummaryCard
+            label="Awaiting report"
+            value={summary.awaiting_report}
+            className="text-primary"
+          />
+          <SummaryCard
+            label="Failed to send"
+            value={summary.failed + summary.retrying}
+            className="text-warning"
+            hint={summary.retrying ? `${summary.retrying} retrying` : undefined}
+          />
           {summary.failure_reasons.length > 0 && (
             <div className="col-12 p-1">
-              <small className="text-muted me-2">Top failure reasons:</small>
+              <small className="text-muted me-2">Top send failures:</small>
               {summary.failure_reasons.map((reason) => (
                 <Tag key={`${reason.code}-${reason.description}`} className="mb-1">
                   {reason.description || reason.code || "Unknown"} ·{" "}
                   {reason.count}
                 </Tag>
               ))}
+            </div>
+          )}
+          {summary.delivery_breakdown.some(
+            (row) => row.status !== "DeliveredToTerminal"
+          ) && (
+            <div className="col-12 p-1">
+              <small className="text-muted me-2">Delivery outcomes:</small>
+              {summary.delivery_breakdown.map((row) => {
+                const info = DELIVERY_INFO[row.status];
+                return (
+                  <Tag key={row.status} color={info?.color} className="mb-1">
+                    {info?.label || row.status} · {row.count}
+                  </Tag>
+                );
+              })}
             </div>
           )}
         </div>
@@ -302,9 +423,26 @@ const SmsLogsTable = () => {
             value={filters.status}
             onChange={(value) => updateFilters({ status: value })}
             options={[
-              { value: "sent", label: "Sent" },
+              { value: "sent", label: "Accepted" },
               { value: "failed", label: "Failed / Retrying" },
               { value: "sending", label: "Sending" },
+            ]}
+          />
+        </div>
+
+        <div className="col-12 col-md-2 flex-md-shrink-1">
+          <small className="text-muted d-block mb-1">Delivery</small>
+          <Select
+            className="w-100"
+            allowClear
+            placeholder="All"
+            value={filters.delivery}
+            onChange={(value) => updateFilters({ delivery: value })}
+            options={[
+              { value: "delivered", label: "Delivered" },
+              { value: "not_delivered", label: "Not delivered" },
+              { value: "blocked", label: "Blocked by customer" },
+              { value: "awaiting", label: "Awaiting report" },
             ]}
           />
         </div>
