@@ -6,6 +6,7 @@ import { isMobile } from "react-device-detect";
 import { Link, useNavigate } from "react-router-dom";
 import { appSession } from "../utils/appStorage";
 import { AdminTabs } from ".";
+import DesktopDashboard from "./DesktopDashboard";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
@@ -33,6 +34,11 @@ const Dashboard = () => {
       dispatch(getTenantMeters({ id: user?.customer_id }));
     }
   }, [updatingCustomerMeter]);
+
+  // Desktop gets the sidebar layout; phones and tablets keep the layout below.
+  if (!isMobile) {
+    return <DesktopDashboard />;
+  }
 
   return (
     <>
