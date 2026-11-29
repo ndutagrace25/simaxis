@@ -6,6 +6,7 @@ import type { TabsProps } from "antd";
 import { AllPayments, EsperanzaPaymentsTable } from "./payments";
 import {
   AllTokens,
+  SmsLogsTable,
   TokenUsageReport,
   WebsiteTokenChecksTable,
 } from "./tokens";
@@ -47,6 +48,11 @@ const AdminTabs = () => {
       key: "6",
       label: "Tokens",
       children: <AllTokens />,
+    },
+    {
+      key: "11",
+      label: "SMS Logs",
+      children: <SmsLogsTable />,
     },
   ];
 

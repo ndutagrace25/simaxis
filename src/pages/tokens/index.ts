@@ -4,6 +4,7 @@ import TokensTable from "./TokensTable";
 import ResendTokenModal from "./ResendTokenModal";
 import TokenUsageReport from "./TokenUsageReport";
 import WebsiteTokenChecksTable from "./WebsiteTokenChecksTable";
+import SmsLogsTable from "./SmsLogsTable";
 
 export {
   AllTokens,
@@ -12,4 +13,5 @@ export {
   ResendTokenModal,
   TokenUsageReport,
   WebsiteTokenChecksTable,
+  SmsLogsTable,
 };
