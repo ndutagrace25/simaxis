@@ -303,12 +303,15 @@ const PaymentsTable = () => {
       {/* Header Controls */}
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-between col-md-12"
+          isMobile ? "flex-column" : "justify-content-between col-md-12 align-items-end gap-3"
         } mb-3`}
       >
-        <div className={`${isMobile ? "mb-3" : "col-md-5"}`}>
+        <div className={`${isMobile ? "mb-3" : "filter-search"}`}>
+          {!isMobile && (
+            <small className="text-muted d-block mb-1">Search</small>
+          )}
           <Input
-            className={isMobile ? "w-100" : "col-md-12"}
+            className="w-100"
             placeholder="Search...(if phone 254..)"
             value={keyword}
             onChange={(e: any) => {
@@ -328,10 +331,10 @@ const PaymentsTable = () => {
 
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-6"
+            isMobile ? "flex-column" : "align-items-end flex-grow-1 flex-wrap"
           } gap-3`}
         >
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Start Date</small>
             <input
               type="date"
@@ -344,7 +347,7 @@ const PaymentsTable = () => {
             />
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">End Date</small>
             <input
               type="date"

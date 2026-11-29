@@ -389,15 +389,15 @@ const CustomerMetersTable = () => {
       {/* Header Controls */}
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-between"
+          isMobile ? "flex-column" : "justify-content-between align-items-end gap-3"
         } mb-3`}
       >
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-8"
+            isMobile ? "flex-column" : "align-items-end flex-grow-1 flex-wrap"
           } gap-3`}
         >
-          <div className={isMobile ? "w-100" : "col-md-2"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Meter</small>
             <Select
               value={meter_id}
@@ -408,7 +408,7 @@ const CustomerMetersTable = () => {
             />
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-2"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Landlord</small>
             <Select
               value={customer_id}
@@ -420,7 +420,7 @@ const CustomerMetersTable = () => {
           </div>
 
           {!isMobile && (
-            <div className="col-md-2">
+            <div className="filter-field">
               <small className="text-muted d-block mb-1">County</small>
               <Select
                 value={county_number}
@@ -432,7 +432,7 @@ const CustomerMetersTable = () => {
             </div>
           )}
 
-          <div className={isMobile ? "w-100" : "col-md-2"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Category</small>
             <Select
               value={category}
@@ -446,7 +446,7 @@ const CustomerMetersTable = () => {
 
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-4"
+            isMobile ? "flex-column" : "align-items-end flex-shrink-0"
           } gap-3`}
         >
           {isMobile ? (

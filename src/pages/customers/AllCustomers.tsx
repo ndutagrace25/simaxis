@@ -359,12 +359,15 @@ const AllCustomers = () => {
       {/* Header Controls */}
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-between"
+          isMobile ? "flex-column" : "justify-content-between align-items-end gap-3"
         } mb-3`}
       >
-        <div className={`${isMobile ? "mb-3" : "col-md-6"}`}>
+        <div className={`${isMobile ? "mb-3" : "filter-search"}`}>
+          {!isMobile && (
+            <small className="text-muted d-block mb-1">Search</small>
+          )}
           <Input
-            className={isMobile ? "w-100" : "col-md-5"}
+            className="w-100"
             placeholder="Search...(if phone 254..)"
             value={keyword}
             onChange={(e: any) => setKeyword(e.target.value)}
@@ -374,7 +377,7 @@ const AllCustomers = () => {
 
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-6"
+            isMobile ? "flex-column" : "align-items-end ms-auto"
           } gap-3`}
         >
           {!isMobile && (

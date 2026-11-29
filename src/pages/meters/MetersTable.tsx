@@ -282,7 +282,7 @@ const MetersTable = () => {
       {/* Header Controls */}
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-between"
+          isMobile ? "flex-column" : "justify-content-between align-items-end gap-3"
         } mb-3`}
       >
         <div className={`${isMobile ? "mb-3" : ""}`}>
@@ -291,11 +291,11 @@ const MetersTable = () => {
 
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-6"
+            isMobile ? "flex-column" : "align-items-end ms-auto"
           } gap-3`}
         >
           <Input
-            className={isMobile ? "w-100" : "col-md-4"}
+            className={isMobile ? "w-100" : "toolbar-search"}
             placeholder="Search meter number..."
             value={keyword}
             onChange={(e: any) => setKeyword(e.target.value)}

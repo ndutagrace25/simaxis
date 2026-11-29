@@ -510,3 +510,150 @@ body {
 .dd-card-narrow {
   max-width: 960px;
 }
+
+/* Desktop filter bars: give each filter a sensible width instead of a
+   nested Bootstrap column fraction (which squeezed dropdowns and dates). */
+.filter-field {
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: 280px;
+}
+
+/* Desktop filter bars (sidebar layout only; mobile is untouched) */
+.dd-content .filter-field .form-control,
+.dd-content .filter-field .form-select {
+  height: 32px;
+  font-size: 14px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.filter-search {
+  flex: 1 1 240px;
+  min-width: 200px;
+  max-width: 340px;
+}
+
+/* Centre the 24px refresh icon against the 32px controls */
+.dd-content .tabler-icon-refresh.cursor {
+  margin-bottom: 4px;
+}
+
+/* ---------- Desktop polish (sidebar layout only) ---------- */
+
+/* react-select dropdowns: match the 32px height of the other controls */
+.dd-content .filter-field [class*="-control"] {
+  min-height: 32px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.dd-content .filter-field [class*="-ValueContainer"],
+.dd-content .filter-field [class*="-indicatorContainer"] {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.dd-content .filter-field [class*="-control"] > div {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.toolbar-search {
+  width: 260px !important;
+}
+
+/* Refresh icon becomes a proper 32px icon button next to Download */
+.dd-content .tabler-icon-refresh.cursor {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  margin-bottom: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+.dd-content .tabler-icon-refresh.cursor:hover {
+  border-color: var(--brand-500);
+  background: var(--surface-soft);
+}
+
+/* Secondary buttons: solid outline instead of dashed */
+.dd-content .ant-btn-dashed {
+  border-style: solid;
+}
+
+/* Revenue report: drop the duplicate blue banner and use clean stat cards */
+.dd-content .revenue-report {
+  padding: 0 !important;
+}
+.dd-content .revenue-report > .row > .col-12 > .card {
+  border: 0;
+  box-shadow: none !important;
+}
+.dd-content .revenue-report > .row > .col-12 > .card > .card-header.bg-primary {
+  display: none;
+}
+.dd-content .revenue-report > .row > .col-12 > .card > .card-body {
+  padding: 0;
+}
+.dd-content .revenue-report .card-body > .row.mb-4:first-child > .col-md-6 {
+  max-width: 320px;
+}
+.dd-content .revenue-report .form-label {
+  font-size: 0.8rem;
+  font-weight: 500 !important;
+  color: var(--ink-500);
+  margin-bottom: 0.25rem;
+}
+.dd-content .revenue-report .form-select,
+.dd-content .revenue-report .form-control {
+  height: 32px;
+  font-size: 14px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.dd-content .revenue-report .card.text-white {
+  background: #fff !important;
+  color: var(--ink-900) !important;
+  border: 1px solid var(--outline);
+  border-left: 4px solid var(--stat-accent, var(--brand-700));
+  border-radius: 10px;
+}
+.dd-content .revenue-report .card.text-white .card-title {
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.dd-content .revenue-report .card.text-white .fw-bold {
+  font-size: 1.35rem;
+  color: var(--ink-900);
+}
+.dd-content .revenue-report .row.g-3 > div:nth-child(1) .card { --stat-accent: #198754; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(2) .card { --stat-accent: #8b5cf6; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(3) .card { --stat-accent: #06b6d4; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(4) .card { --stat-accent: #f59e0b; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(5) .card { --stat-accent: #16a34a; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(6) .card { --stat-accent: #475569; }
+.dd-content .revenue-report .row.g-3 > div:nth-child(6) .card[style*="220, 38, 38"],
+.dd-content .revenue-report .row.g-3 > div:nth-child(6) .card[style*="dc2626"] {
+  --stat-accent: #dc2626;
+}
+.dd-content .revenue-report .row.g-3 > div:nth-child(6) .card[style*="220, 38, 38"] .fw-bold,
+.dd-content .revenue-report .row.g-3 > div:nth-child(6) .card[style*="dc2626"] .fw-bold {
+  color: #dc2626;
+}
+.dd-content .revenue-report .card:not(.text-white) {
+  border-color: var(--outline);
+  border-radius: 10px;
+}
+.dd-content .revenue-report .card:not(.text-white) > .card-header {
+  background: #fff;
+  border-bottom-color: var(--outline);
+}
+.dd-content .revenue-report .card:not(.text-white) > .card-header .card-title {
+  font-size: 1rem;
+  font-weight: 600;
+}

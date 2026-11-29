@@ -1,3 +1,4 @@
+import { isMobile } from "react-device-detect";
 import { useEffect, useState } from "react";
 import { Button, Modal, Input, Spin } from "antd";
 import { useDispatch, useSelector } from "react-redux";
@@ -64,7 +65,11 @@ const AddMeter = () => {
 
   return (
     <>
-      <Button type="primary" onClick={showModal} size="small">
+      <Button
+        type="primary"
+        onClick={showModal}
+        size={isMobile ? "small" : "middle"}
+      >
         Add a meter
       </Button>
       <Modal

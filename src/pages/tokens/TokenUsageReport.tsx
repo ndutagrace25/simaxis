@@ -249,15 +249,15 @@ const TokenUsageReport = () => {
     <div className="mt-3">
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-end"
+          isMobile ? "flex-column" : "justify-content-end align-items-end gap-3"
         } mb-3`}
       >
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-8"
+            isMobile ? "flex-column" : "align-items-end flex-grow-1 flex-wrap"
           } gap-3`}
         >
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Year</small>
             <select
               className="form-select"
@@ -272,7 +272,7 @@ const TokenUsageReport = () => {
             </select>
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Month</small>
             <select
               className="form-select"
@@ -287,7 +287,7 @@ const TokenUsageReport = () => {
             </select>
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-4"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Meter</small>
             <Select
               value={meter_id}

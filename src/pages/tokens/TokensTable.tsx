@@ -364,7 +364,7 @@ const TokensTable = () => {
       {/* Header Controls */}
       <div
         className={`d-flex ${
-          isMobile ? "flex-column" : "justify-content-between"
+          isMobile ? "flex-column" : "justify-content-between align-items-end gap-3"
         } mb-3`}
       >
         <div className={`${isMobile ? "mb-3" : ""}`}>
@@ -373,10 +373,10 @@ const TokensTable = () => {
 
         <div
           className={`d-flex ${
-            isMobile ? "flex-column" : "align-items-center col-md-6"
+            isMobile ? "flex-column" : "align-items-end flex-grow-1 flex-wrap"
           } gap-3`}
         >
-          <div className={isMobile ? "w-100" : "col-md-4"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Meter</small>
             <Select
               value={meter_id}
@@ -387,7 +387,7 @@ const TokensTable = () => {
             />
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">Start Date</small>
             <input
               type="date"
@@ -400,7 +400,7 @@ const TokensTable = () => {
             />
           </div>
 
-          <div className={isMobile ? "w-100" : "col-md-3"}>
+          <div className={isMobile ? "w-100" : "filter-field"}>
             <small className="text-muted d-block mb-1">End Date</small>
             <input
               type="date"

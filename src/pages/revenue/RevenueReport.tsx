@@ -193,7 +193,7 @@ const RevenueChart: React.FC = () => {
   };
 
   return (
-    <div className="container-fluid py-4">
+    <div className="container-fluid py-4 revenue-report">
       <div className="row">
         <div className="col-12">
           <div className="card shadow">
