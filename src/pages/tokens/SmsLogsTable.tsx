@@ -70,14 +70,14 @@ const DELIVERY_INFO: Record<string, { label: string; color: string; tip: string 
     tip: "Airtel/Telkom number is unreachable, inactive or invalid.",
   },
   SentToNetwork: {
-    label: "With network",
+    label: "Pending delivery",
     color: "processing",
-    tip: "Handed to the network; the phone may be off or out of coverage. Still waiting for confirmation.",
+    tip: "The network has the message but hasn't confirmed it reached the phone. The phone may be off or out of signal.",
   },
   Scheduled: {
-    label: "Queued",
+    label: "Sending",
     color: "processing",
-    tip: "Queued at Advanta.",
+    tip: "Advanta is still sending this message.",
   },
 };
 
@@ -85,9 +85,9 @@ const deliveryInfo = (log: SmsLogRow) => {
   if (log.status !== "sent") return null;
   if (!log.delivery_status) {
     return {
-      label: "Awaiting report",
+      label: "Waiting for confirmation",
       color: "default",
-      tip: "Advanta accepted it; waiting for the delivery report.",
+      tip: "Advanta accepted the message; waiting to hear whether it reached the phone.",
     };
   }
   return (
@@ -360,7 +360,7 @@ const SmsLogsTable = () => {
             }
           />
           <SummaryCard
-            label="Awaiting report"
+            label="Waiting for confirmation"
             value={summary.awaiting_report}
             className="text-primary"
           />
@@ -442,7 +442,7 @@ const SmsLogsTable = () => {
               { value: "delivered", label: "Delivered" },
               { value: "not_delivered", label: "Not delivered" },
               { value: "blocked", label: "Blocked by customer" },
-              { value: "awaiting", label: "Awaiting report" },
+              { value: "awaiting", label: "Waiting for confirmation" },
             ]}
           />
         </div>
