@@ -1,19 +1,18 @@
 import { Tabs } from "antd";
 import { appSession } from "../utils/appStorage";
 import { getAdminTabItems } from "./adminTabItems";
+import { useTabParam } from "../utils/useTabParam";
 
 const AdminTabs = () => {
   const user = appSession.getUser();
-  const onChange = (key: string) => {
-    console.log(key);
-  };
+  const items = getAdminTabItems(user);
+  const [activeKey, setActiveKey] = useTabParam(
+    items.map((item) => String(item.key)),
+    String(items[0]?.key ?? "1")
+  );
 
   return (
-    <Tabs
-      defaultActiveKey="1"
-      items={getAdminTabItems(user)}
-      onChange={onChange}
-    />
+    <Tabs activeKey={activeKey} items={items} onChange={setActiveKey} />
   );
 };
 

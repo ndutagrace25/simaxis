@@ -2,6 +2,7 @@ import { ReactNode, useMemo, useState } from "react";
 import { ConfigProvider, Layout, Menu, Tooltip } from "antd";
 import type { MenuProps } from "antd";
 import { Link, useNavigate } from "react-router-dom";
+import { useTabParam } from "../utils/useTabParam";
 import {
   IconBolt,
   IconChartBar,
@@ -89,11 +90,15 @@ const DesktopDashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.role, user?.is_verified]);
 
-  const [activeKey, setActiveKey] = useState<string>(sections[0]?.key || "");
+  // The open section lives in the URL (?tab=<key>) so a reload keeps it.
+  const [activeKey, setActiveKey] = useTabParam(
+    sections.map((s) => s.key),
+    sections[0]?.key || ""
+  );
   // Keep sections mounted once opened (like the tabs did), so filters and
   // loaded data survive switching between menu items.
   const [visited, setVisited] = useState<string[]>(
-    sections[0] ? [sections[0].key] : []
+    activeKey ? [activeKey] : []
   );
 
   const open = (key: string) => {
@@ -256,7 +261,7 @@ const DesktopDashboard = () => {
               </div>
             ) : (
               sections
-                .filter((s) => visited.includes(s.key))
+                .filter((s) => visited.includes(s.key) || s.key === activeKey)
                 .map((s) => (
                   <div
                     key={s.key}
