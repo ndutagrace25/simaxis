@@ -7,6 +7,7 @@ import {
   AllTokens,
   SmsLogsTable,
   TokenUsageReport,
+  WebsiteStkPushesTable,
   WebsiteTokenChecksTable,
 } from "./tokens";
 import { RevenueReport } from "./revenue";
@@ -74,6 +75,11 @@ export const getAdminTabItems = (
             key: "9",
             label: "Website Token Checks",
             children: <WebsiteTokenChecksTable />,
+          },
+          {
+            key: "12",
+            label: "STK Push via Website",
+            children: <WebsiteStkPushesTable />,
           },
         ]
       : baseItems;

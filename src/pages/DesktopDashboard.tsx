@@ -8,6 +8,7 @@ import {
   IconChartBar,
   IconChartLine,
   IconCreditCard,
+  IconDeviceMobileBolt,
   IconGauge,
   IconKey,
   IconLayoutSidebarLeftCollapse,
@@ -41,8 +42,9 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   "8": <IconChartLine {...ICON_PROPS} />,
   "9": <IconWorldSearch {...ICON_PROPS} />,
   "10": <IconReceipt2 {...ICON_PROPS} />,
+  "12": <IconDeviceMobileBolt {...ICON_PROPS} />,
 };
-const REPORT_KEYS = ["7", "8", "9", "10"];
+const REPORT_KEYS = ["7", "8", "9", "12", "10"];
 
 interface Section {
   key: string;
