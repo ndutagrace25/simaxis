@@ -45,6 +45,9 @@ const buildParams = (keyword: string, startDate: string, endDate: string) => {
 
 const EsperanzaPaymentsTable = () => {
   const [keyword, setKeyword] = useState("");
+  // Bumped by the refresh button so it always refetches, even when the
+  // filters and page are already at their defaults.
+  const [refreshCount, setRefreshCount] = useState(0);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [page, setPage] = useState(1);
@@ -85,9 +88,10 @@ const EsperanzaPaymentsTable = () => {
 
   useEffect(() => {
     fetchPayments();
-  }, [fetchPayments]);
+  }, [fetchPayments, refreshCount]);
 
   const refresh = () => {
+    setRefreshCount((count) => count + 1);
     setKeyword("");
     setStartDate("");
     setEndDate("");

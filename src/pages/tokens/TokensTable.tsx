@@ -41,6 +41,9 @@ const TokensTable = () => {
   );
   const { generatingToken } = useSelector((state: RootState) => state.meter);
   const [meter_id, setMeter] = useState<any>(null);
+  // Bumped by the refresh button so it always refetches, even when the
+  // filters and page are already at their defaults.
+  const [refreshCount, setRefreshCount] = useState(0);
 
   const { meters } = useSelector((state: RootState) => state.meter);
   const dispatch = useDispatch<AppDispatch>();
@@ -159,7 +162,15 @@ const TokensTable = () => {
         endDate,
       })
     );
-  }, [dispatch, endDate, meter_id?.value, pageSize, startDate, tokenPage]);
+  }, [
+    dispatch,
+    endDate,
+    meter_id?.value,
+    pageSize,
+    startDate,
+    tokenPage,
+    refreshCount,
+  ]);
 
   useEffect(() => {
     dispatch(getMeters(""));
@@ -175,6 +186,7 @@ const TokensTable = () => {
   };
 
   const refresh = () => {
+    setRefreshCount((count) => count + 1);
     setMeter(null);
     setStartDate("");
     setEndDate("");

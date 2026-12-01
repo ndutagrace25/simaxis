@@ -50,6 +50,9 @@ const TokenUsageReport = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const [year, setYear] = useState(CURRENT_YEAR);
+  // Bumped by the refresh button so it always refetches, even when the
+  // filters and page are already at their defaults.
+  const [refreshCount, setRefreshCount] = useState(0);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [meter_id, setMeter] = useState<any>(null);
   const [reportPage, setReportPage] = useState(1);
@@ -117,7 +120,15 @@ const TokenUsageReport = () => {
         limit: pageSize,
       })
     );
-  }, [dispatch, month, year, meter_id?.value, pageSize, reportPage]);
+  }, [
+    dispatch,
+    month,
+    year,
+    meter_id?.value,
+    pageSize,
+    reportPage,
+    refreshCount,
+  ]);
 
   useEffect(() => {
     dispatch(getMeters(""));
@@ -146,6 +157,7 @@ const TokenUsageReport = () => {
   };
 
   const refresh = () => {
+    setRefreshCount((count) => count + 1);
     setMeter(null);
     setYear(CURRENT_YEAR);
     setMonth(new Date().getMonth() + 1);

@@ -39,6 +39,9 @@ const PaymentsTable = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [downloadingCsv, setDownloadingCsv] = useState(false);
+  // Bumped by the refresh button so it always refetches, even when the
+  // filters and page are already at their defaults.
+  const [refreshCount, setRefreshCount] = useState(0);
 
   const {
     payments,
@@ -102,9 +105,18 @@ const PaymentsTable = () => {
         endDate,
       })
     );
-  }, [dispatch, endDate, keyword, paymentsPage, paymentsPageSize, startDate]);
+  }, [
+    dispatch,
+    endDate,
+    keyword,
+    paymentsPage,
+    paymentsPageSize,
+    startDate,
+    refreshCount,
+  ]);
 
   const refresh = () => {
+    setRefreshCount((count) => count + 1);
     setKeyword("");
     setStartDate("");
     setEndDate("");
