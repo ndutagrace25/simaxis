@@ -54,7 +54,7 @@ const PaymentsTable = () => {
   const dataSource = payments.map((item: Payment) => {
     return {
       ...item,
-      payment_date: moment(item.payment_date).format("MM/DD/YYYY"),
+      payment_date: moment(item.payment_date).format("MM/DD/YYYY HH:mm"),
       amount: `KES ${item.amount}`,
     };
   });
@@ -172,7 +172,7 @@ const PaymentsTable = () => {
         "Meter Number",
       ];
       const rows = exportPayments.map((item: Payment) => [
-        moment(item.payment_date).format("MM/DD/YYYY"),
+        moment(item.payment_date).format("MM/DD/YYYY HH:mm"),
         item.amount,
         item.payment_method,
         item.phone_number,
@@ -268,7 +268,7 @@ const PaymentsTable = () => {
             <div>
               <small className="text-muted d-block">Payment Date</small>
               <span className="fw-bold text-warning">
-                {moment(paymentItem.payment_date).format("MMM DD, YYYY")}
+                {moment(paymentItem.payment_date).format("MMM DD, YYYY HH:mm")}
               </span>
             </div>
           </div>
