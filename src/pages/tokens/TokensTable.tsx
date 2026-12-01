@@ -123,7 +123,7 @@ const TokensTable = () => {
   const dataSource = tokens.map((item: Token) => {
     return {
       ...item,
-      created_at: moment(item.created_at).format("MM/DD/YYYY"),
+      created_at: moment(item.created_at).format("MM/DD/YYYY HH:mm"),
       serial_number: item.Meter.serial_number,
       amount: `KES ${item.amount}`,
       total_units: `${item.total_units} KWh`,
@@ -226,7 +226,7 @@ const TokensTable = () => {
 
       const headers = ["Date Created", "Meter Number", "Amount", "Units", "Token"];
       const rows = exportTokens.map((item: Token) => [
-        moment(item.created_at).format("MM/DD/YYYY"),
+        moment(item.created_at).format("MM/DD/YYYY HH:mm"),
         item.Meter.serial_number,
         item.amount,
         item.total_units,
@@ -309,7 +309,7 @@ const TokensTable = () => {
             <div>
               <small className="text-muted d-block">Created</small>
               <span className="fw-bold text-info">
-                {moment(tokenItem.created_at).format("MMM DD, YYYY")}
+                {moment(tokenItem.created_at).format("MMM DD, YYYY HH:mm")}
               </span>
             </div>
           </div>
