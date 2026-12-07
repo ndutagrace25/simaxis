@@ -109,12 +109,6 @@ const PriceCategoriesTable = () => {
         `${row.price_unit} ${Number(value).toFixed(2)}`,
     },
     {
-      title: "VAT",
-      dataIndex: "vat_rate",
-      key: "vat_rate",
-      render: (value: number) => `${value}%`,
-    },
-    {
       title: "Stron price ID",
       dataIndex: "price_id",
       key: "price_id",
@@ -175,7 +169,7 @@ const PriceCategoriesTable = () => {
     <div className="mt-3">
       <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
         <small className="text-muted">
-          Changes here are also made on Stron. VAT is 0%; prices are per unit in KES.
+          Changes here are also made on Stron. Prices are per unit in KES.
         </small>
         <Space>
           <Button onClick={() => reload()}>
