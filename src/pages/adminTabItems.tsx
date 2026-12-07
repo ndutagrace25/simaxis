@@ -11,6 +11,7 @@ import {
   WebsiteTokenChecksTable,
 } from "./tokens";
 import { RevenueReport } from "./revenue";
+import PriceCategoriesTable from "./priceCategories/PriceCategoriesTable";
 import { appSession } from "../utils/appStorage";
 
 type AdminTabItem = NonNullable<TabsProps["items"]>[number];
@@ -83,6 +84,15 @@ export const getAdminTabItems = (
           },
         ]
       : baseItems;
+
+  // Price changes also change prices on Stron, so Super Admins only
+  if (user?.role === "Super Admin") {
+    items.push({
+      key: "13",
+      label: "Price Categories",
+      children: <PriceCategoriesTable />,
+    });
+  }
 
   // Esperanza payments (and their CSV download) are for directors only
   if (user?.role === "Super Admin") {

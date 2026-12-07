@@ -5,6 +5,7 @@ import Select from "react-select";
 import { AppDispatch, RootState } from "../../store";
 
 import { syncCustomerMeter } from "../../features/meter/meterSlice";
+import usePriceCategories from "../../features/priceCategories/usePriceCategories";
 
 const UpdateCustomerMeter = ({
   METER_ID,
@@ -33,17 +34,7 @@ const UpdateCustomerMeter = ({
   );
   const dispatch = useDispatch<AppDispatch>();
 
-  const categoryOptions = [
-    { value: "Domestic", label: "Domestic - 32.98" },
-    { value: "TIER ONE", label: "TIER ONE - 68.50" },
-    { value: "TIER TWO", label: "TIER TWO - 55.25" },
-    { value: "TIER THREE", label: "TIER THREE - 50.75" },
-    { value: "CAT-29.37", label: "CAT-29.37 - 29.37" },
-    { value: "TIER FIVE", label: "TIER FIVE - 40.25" },
-    { value: "TIER SIX", label: "TIER SIX - 35.75" },
-    { value: "TIER SEVEN", label: "TIER SEVEN - 32.65" },
-    { value: "TIER EIGHT", label: "TIER EIGHT - 25.00" },
-  ];
+  const { options: categoryOptions } = usePriceCategories();
 
   const handleOk = () => {
     if (onClose) {

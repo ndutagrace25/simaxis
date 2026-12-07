@@ -22,6 +22,7 @@ import {
   Badge,
 } from "antd";
 import { UpdateCustomerMeter } from ".";
+import usePriceCategories from "../../features/priceCategories/usePriceCategories";
 import { Customer, getCustomers } from "../../features/customer/customerSlice";
 import Select from "react-select";
 import {
@@ -73,17 +74,8 @@ const CustomerMetersTable = () => {
     return { value: county?.code, label: county?.name };
   });
 
-  const displayCategories = [
-    { value: "Domestic", label: "Domestic (32.98)" },
-    { value: "TIER ONE", label: "TIER ONE (68.50)" },
-    { value: "TIER TWO", label: "TIER TWO (55.25)" },
-    { value: "TIER THREE", label: "TIER THREE (50.75)" },
-    { value: "CAT-29.37", label: "CAT-29.37 (29.37)" },
-    { value: "TIER FIVE", label: "TIER FIVE (40.25)" },
-    { value: "TIER SIX", label: "TIER SIX (35.75)" },
-    { value: "TIER SEVEN", label: "TIER SEVEN (32.65)" },
-    { value: "TIER EIGHT", label: "TIER EIGHT (25.00)" },
-  ];
+  const { options: displayCategories, labelFor: categoryLabel } =
+    usePriceCategories();
 
   const displayLandlords = customers.map((landlord: Customer) => {
     return {
@@ -95,23 +87,12 @@ const CustomerMetersTable = () => {
     return { value: meter?.id, label: meter?.serial_number };
   });
 
-  const categoryPrices: { [key: string]: string } = {
-    Domestic: "Domestic (32.98)",
-    "TIER ONE": "TIER ONE (68.50)",
-    "TIER TWO": "TIER TWO (55.25)",
-    "TIER THREE": "TIER THREE (50.75)",
-    "CAT-29.37": "CAT-29.37 (29.37)",
-    "TIER FIVE": "TIER FIVE (40.25)",
-    "TIER SIX": "TIER SIX (35.75)",
-    "TIER SEVEN": "TIER SEVEN (32.65)",
-    "TIER EIGHT": "TIER EIGHT (25.00)",
-  };
 
   const dataSource = customerMeters.map((item: CustomerMeter) => {
     const categoryValue = item.categories || "Domestic";
     return {
       ...item,
-      categories: categoryPrices[categoryValue] || categoryPrices["Domestic"],
+      categories: categoryLabel(categoryValue),
       created_at: moment(item.created_at).format("MM/DD/YYYY"),
       landlord: `${item?.Customer?.first_name} ${item?.Customer?.last_name}`,
       serial_number: `${
@@ -153,7 +134,7 @@ const CustomerMetersTable = () => {
   const downloadData = customerMeters.map((item: CustomerMeter) => {
     const categoryValue = item.categories || "Domestic";
     return {
-      category: categoryPrices[categoryValue] || categoryPrices["Domestic"],
+      category: categoryLabel(categoryValue),
       created_at: moment(item.created_at).format("MM/DD/YYYY"),
       landlord: `${item?.Customer?.first_name} ${item?.Customer?.last_name}`,
       serial_number: `${
@@ -326,8 +307,7 @@ const CustomerMetersTable = () => {
             <div>
               <small className="text-muted d-block">Category</small>
               <span className="fw-bold text-info">
-                {categoryPrices[customerMeterItem.categories || "Domestic"] ||
-                  categoryPrices["Domestic"]}
+                {categoryLabel(customerMeterItem.categories)}
               </span>
             </div>
           </div>
