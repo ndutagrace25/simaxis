@@ -657,3 +657,11 @@ body {
   font-size: 1rem;
   font-weight: 600;
 }
+
+/* Payments table: one-line headers, tint reversed payments */
+.payments-table .ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+.payment-row-reversed > td {
+  background: #fff8f7 !important;
+}

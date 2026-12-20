@@ -12,12 +12,10 @@ import {
   Tooltip,
   Card,
   Pagination,
-  Row,
-  Col,
-  Badge,
   Modal,
   Select,
   Tag,
+  Typography,
 } from "antd";
 import {
   getPayments,
@@ -29,8 +27,6 @@ import {
 import {
   IconRefresh,
   IconDownload,
-  IconCalendar,
-  IconCurrency,
   IconHash,
 } from "@tabler/icons-react";
 import { isMobile } from "react-device-detect";
@@ -49,6 +45,41 @@ const MIN_REASON_LENGTH = 5;
 
 const formatDate = (value?: string | null) =>
   value ? moment(value).format("MM/DD/YYYY HH:mm") : "";
+
+const formatDisplayDate = (value?: string | null) =>
+  value ? moment(value).format("DD MMM YYYY, HH:mm") : "";
+
+const formatAmount = (amount: number | string) =>
+  `KES ${Number(amount || 0).toLocaleString()}`;
+
+// Paybill (C2B) payments carry a hashed MSISDN instead of the phone number.
+const isHashedPhone = (phone?: string) =>
+  !!phone && /^[0-9a-f]{32,}$/i.test(phone);
+
+// Phone number, or a short label (full hash on hover, copyable) when hashed.
+const PhoneCell = ({ phone }: { phone?: string }) => {
+  if (!phone) return <span className="text-muted">-</span>;
+  if (!isHashedPhone(phone)) return <span className="text-nowrap">{phone}</span>;
+  return (
+    <Tooltip
+      title={
+        <div>
+          <div className="mb-1">
+            Paybill hides the payer's number and sends a hashed value instead.
+          </div>
+          <Typography.Text
+            copyable={{ text: phone }}
+            style={{ color: "inherit", fontSize: 12, wordBreak: "break-all" }}
+          >
+            {phone}
+          </Typography.Text>
+        </div>
+      }
+    >
+      <span className="text-muted fst-italic text-nowrap">Hidden by M-Pesa</span>
+    </Tooltip>
+  );
+};
 
 const PaymentsTable = () => {
   const [keyword, setKeyword] = useState<string>("");
@@ -75,14 +106,6 @@ const PaymentsTable = () => {
     (state: RootState) => state.payment
   );
   const dispatch = useDispatch<AppDispatch>();
-
-  const dataSource = payments.map((item: Payment) => {
-    return {
-      ...item,
-      payment_date: moment(item.payment_date).format("MM/DD/YYYY HH:mm"),
-      amount: `KES ${item.amount}`,
-    };
-  });
 
   const openReverseForm = (payment: Payment) => {
     // Only Super Admins may reverse payments (also enforced by the API)
@@ -119,74 +142,114 @@ const PaymentsTable = () => {
     }
   };
 
-  // Reversal details shown in the table and on mobile cards
-  const ReversalDetails = ({ payment }: { payment: Payment }) => (
-    <div style={{ maxWidth: 260 }}>
-      <div>
-        <small className="text-muted">By: </small>
-        <small className="fw-bold">{payment.reversed_by_name || "Unknown"}</small>
+  // Who reversed the payment, when and why
+  // `full` shows the whole reason (mobile, where there's no hover tooltip)
+  const ReversalDetails = ({
+    payment,
+    full = false,
+  }: {
+    payment: Payment;
+    full?: boolean;
+  }) => (
+    <div className="small lh-sm">
+      <div className="text-nowrap">
+        <span className="text-muted">By </span>
+        <span className="fw-semibold">{payment.reversed_by_name || "Unknown"}</span>
       </div>
-      <div>
-        <small className="text-muted">On: </small>
-        <small>{formatDate(payment.reversed_at)}</small>
+      <div className="text-muted text-nowrap">
+        {formatDisplayDate(payment.reversed_at)}
       </div>
-      <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-        <small className="text-muted">Reason: </small>
-        <small>{payment.reversal_reason}</small>
-      </div>
+      {payment.reversal_reason && (
+        <Typography.Paragraph
+          className="mb-0 mt-1"
+          style={{ fontSize: 12, maxWidth: full ? undefined : 240 }}
+          ellipsis={
+            full ? false : { rows: 2, tooltip: payment.reversal_reason }
+          }
+        >
+          {payment.reversal_reason}
+        </Typography.Paragraph>
+      )}
     </div>
   );
+
   const columns = [
     {
       title: "Meter Number",
       dataIndex: "meter_number",
       key: "meter_number",
+      width: 130,
+      render: (value: string) => <span className="fw-semibold">{value}</span>,
     },
     {
       title: "Payment Date",
       dataIndex: "payment_date",
       key: "payment_date",
+      width: 165,
+      render: (value: string) => (
+        <span className="text-nowrap">{formatDisplayDate(value)}</span>
+      ),
     },
-
     {
       title: "Phone Number",
       dataIndex: "phone_number",
       key: "phone_number",
+      width: 145,
+      render: (value: string) => <PhoneCell phone={value} />,
     },
     {
       title: "Payment Code",
       dataIndex: "payment_code",
       key: "payment_code",
+      width: 130,
+      render: (value: string) => (
+        <span className="font-monospace text-nowrap">{value}</span>
+      ),
     },
     {
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-    },
-    {
-      title: "Payment Method",
-      dataIndex: "payment_method",
-      key: "payment_method",
+      width: 110,
+      align: "right" as const,
+      render: (value: number | string, record: Payment) => (
+        <span
+          className={`fw-semibold text-nowrap ${
+            record.is_reversed ? "text-muted text-decoration-line-through" : ""
+          }`}
+        >
+          {formatAmount(value)}
+        </span>
+      ),
     },
     {
       title: "Status",
       key: "status",
+      width: 230,
       render: (_: unknown, record: Payment) =>
         record.is_reversed ? (
-          <Tag color="red">Reversed</Tag>
+          <div>
+            <Tag color="red" className="mb-1">
+              Reversed
+            </Tag>
+            <ReversalDetails payment={record} />
+          </div>
         ) : (
           <Tag color="green">Paid</Tag>
         ),
     },
     {
-      title: "Reversal Details",
-      key: "reversal_details",
-      render: (_: unknown, record: Payment) =>
-        record.is_reversed ? <ReversalDetails payment={record} /> : "-",
+      title: "Method",
+      dataIndex: "payment_method",
+      key: "payment_method",
+      width: 90,
     },
     {
-      title: "Action",
+      title: "",
       key: "action",
+      width: 95,
+      fixed: "right" as const,
+      align: "center" as const,
       render: (_: unknown, record: Payment) =>
         record.is_reversed ? null : (
           <Button danger size="small" onClick={() => openReverseForm(record)}>
@@ -355,95 +418,70 @@ const PaymentsTable = () => {
   const PaymentCard = ({ paymentItem }: { paymentItem: Payment }) => (
     <Card
       className="mb-3 shadow-sm"
-      style={{ borderRadius: "12px" }}
-      styles={{ body: { padding: "16px" } }}
+      style={{
+        borderRadius: 12,
+        borderLeft: `4px solid ${paymentItem.is_reversed ? "#ff4d4f" : "#52c41a"}`,
+      }}
+      styles={{ body: { padding: 16 } }}
     >
-      <div className="d-flex justify-content-between align-items-start mb-3">
-        <div>
-          <h6 className="mb-1 fw-bold text-primary">
-            Meter: {paymentItem.meter_number}
-          </h6>
-          <small className="fw-bold">
-            Payment Code: {paymentItem.payment_code}
+      <div className="d-flex justify-content-between align-items-start gap-2">
+        <div className="min-w-0">
+          <div className="fw-bold text-primary">{paymentItem.meter_number}</div>
+          <small className="text-muted">
+            {formatDisplayDate(paymentItem.payment_date)}
           </small>
         </div>
-        <div className="text-end">
-          <Badge
-            color={paymentItem.payment_method === "M-Pesa" ? "green" : "blue"}
-            text={paymentItem.payment_method}
-          />
-          {paymentItem.is_reversed && (
-            <div className="mt-1">
-              <Tag color="red" className="me-0">
-                Reversed
-              </Tag>
-            </div>
-          )}
+        <div className="text-end flex-shrink-0">
+          <div
+            className={`fw-bold fs-6 ${
+              paymentItem.is_reversed
+                ? "text-muted text-decoration-line-through"
+                : "text-success"
+            }`}
+          >
+            {formatAmount(paymentItem.amount)}
+          </div>
+          <Tag color={paymentItem.is_reversed ? "red" : "green"} className="me-0">
+            {paymentItem.is_reversed ? "Reversed" : "Paid"}
+          </Tag>
         </div>
       </div>
 
-      <Row gutter={[16, 8]}>
-        <Col span={12}>
-          <div className="d-flex align-items-center mb-2">
-            <IconCurrency size={16} className="text-success me-2" />
-            <div>
-              <small className="text-muted d-block">Amount</small>
-              <span className="fw-bold text-success">
-                KES {paymentItem.amount}
-              </span>
-            </div>
-          </div>
-        </Col>
-        <Col span={12}>
-          <div className="d-flex align-items-center mb-2">
-            <div className="flex-grow-1">
-              <small className="text-muted d-block">Phone</small>
-              <span
-                className="fw-light text-info d-block"
-                style={{
-                  wordBreak: "break-all",
-                  fontSize: "0.7rem",
-                  lineHeight: "1.2",
-                }}
-              >
-                {paymentItem.phone_number}
-              </span>
-            </div>
-          </div>
-        </Col>
-        <Col span={24}>
-          <div className="d-flex align-items-center mb-3">
-            <IconCalendar size={16} className="text-warning me-2" />
-            <div>
-              <small className="text-muted d-block">Payment Date</small>
-              <span className="fw-bold text-warning">
-                {moment(paymentItem.payment_date).format("MMM DD, YYYY HH:mm")}
-              </span>
-            </div>
-          </div>
-        </Col>
-        {paymentItem.is_reversed ? (
-          <Col span={24}>
-            <div className="p-2 rounded" style={{ background: "#fff1f0" }}>
-              <small className="text-danger fw-bold d-block mb-1">
-                Payment reversed
-              </small>
-              <ReversalDetails payment={paymentItem} />
-            </div>
-          </Col>
-        ) : (
-          <Col span={24}>
-            <Button
-              danger
-              size="small"
-              block
-              onClick={() => openReverseForm(paymentItem)}
-            >
-              Reverse payment
-            </Button>
-          </Col>
-        )}
-      </Row>
+      <div className="border-top mt-3 pt-2">
+        <div className="d-flex justify-content-between py-1">
+          <small className="text-muted">Payment code</small>
+          <small className="font-monospace">{paymentItem.payment_code}</small>
+        </div>
+        <div className="d-flex justify-content-between py-1">
+          <small className="text-muted">Phone</small>
+          <small>
+            <PhoneCell phone={paymentItem.phone_number} />
+          </small>
+        </div>
+        <div className="d-flex justify-content-between py-1">
+          <small className="text-muted">Method</small>
+          <small>{paymentItem.payment_method}</small>
+        </div>
+      </div>
+
+      {paymentItem.is_reversed ? (
+        <div className="mt-2 p-2 rounded" style={{ background: "#fff1f0" }}>
+          <small className="text-danger fw-bold d-block mb-1">
+            Payment reversed
+          </small>
+          <ReversalDetails payment={paymentItem} full />
+        </div>
+      ) : (
+        <Button
+          danger
+          size="small"
+          block
+          className="mt-3"
+          onClick={() => openReverseForm(paymentItem)}
+        >
+          Reverse payment
+        </Button>
+      )}
     </Card>
   );
 
@@ -636,9 +674,14 @@ const PaymentsTable = () => {
           ) : (
             // Desktop Table View
             <Table
+              className="payments-table"
               rowKey="id"
-              dataSource={dataSource}
+              dataSource={payments}
               columns={columns}
+              scroll={{ x: 1095 }}
+              rowClassName={(record: Payment) =>
+                record.is_reversed ? "payment-row-reversed" : ""
+              }
               pagination={{
                 current: currentPaymentsPage,
                 total: totalPayments,
