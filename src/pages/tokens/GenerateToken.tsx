@@ -7,6 +7,7 @@ import { AppDispatch, RootState } from "../../store";
 import { generateToken, Meter } from "../../features/meter/meterSlice";
 import Select from "react-select";
 import Swal from "sweetalert2";
+import { appSession } from "../../utils/appStorage";
 
 const GenerateToken = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,6 +22,15 @@ const GenerateToken = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const showModal = () => {
+    // Only Super Admins may generate tokens manually (also enforced by the API)
+    if (appSession.getUser()?.role !== "Super Admin") {
+      Swal.fire(
+        "Not authorized",
+        "You are not authorized to generate tokens manually",
+        "warning"
+      );
+      return;
+    }
     setIsModalOpen(true);
   };
 

@@ -16,8 +16,16 @@ export interface Payment {
   phone_number: string;
   meter_number: string;
   payment_code: string;
+  is_reversed?: boolean;
+  reversed_at?: string | null;
+  reversed_by?: string | null;
+  reversed_by_name?: string | null;
+  reversal_reason?: string | null;
   action?: string | ReactElement;
 }
+
+// "" = all payments, "active" = not reversed, "reversed" = reversed only
+export type PaymentStatusFilter = "" | "active" | "reversed";
 
 interface RevenueDataPoint {
   period: string;
@@ -34,6 +42,7 @@ interface GetPaymentsPayload {
   limit?: number;
   startDate?: string;
   endDate?: string;
+  status?: PaymentStatusFilter;
 }
 
 interface PaymentState {
@@ -90,6 +99,12 @@ const paymentSlice = createSlice({
     setLoadingPayments(state, action: PayloadAction<boolean>) {
       state.loadingPayments = action.payload;
     },
+    // Replace one payment in the list (e.g. after it was reversed)
+    updatePaymentInList(state, action: PayloadAction<Payment>) {
+      state.payments = state.payments.map((payment) =>
+        payment.id === action.payload.id ? action.payload : payment
+      );
+    },
     // REVENUE
     setRevenue(state, action: PayloadAction<RevenueDataPoint[]>) {
       state.revenue = action.payload;
@@ -116,6 +131,7 @@ export const {
   setLoadingPayments,
   setPaymentPagination,
   setPayments,
+  updatePaymentInList,
   // revenue
   setRevenue,
   setEsperanzaToDate,
@@ -135,6 +151,7 @@ export const getPayments =
       if (payload.keyword) params.set("keyword", payload.keyword);
       if (payload.startDate) params.set("start_date", payload.startDate);
       if (payload.endDate) params.set("end_date", payload.endDate);
+      if (payload.status) params.set("status", payload.status);
       params.set("page", String(payload.page || 1));
       params.set("limit", String(payload.limit || 10));
 
@@ -186,5 +203,27 @@ export const getRevenueData =
       dispatch(setRevenueError(error.message));
     } finally {
       dispatch(setLoadingRevenue(false));
+    }
+  };
+
+// Marks a payment as reversed. Resolves true on success so the caller can
+// close its form; errors are shown to the user here.
+export const reversePayment =
+  (id: string, reason: string): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    try {
+      const response = await axiosInstance.patch(`/payments/${id}/reverse`, {
+        reason,
+      });
+      dispatch(updatePaymentInList(response.data.payment));
+      Swal.fire("Success", response.data.message, "success");
+      return true;
+    } catch (error: any) {
+      Swal.fire(
+        "Error",
+        error?.response?.data ? error.response.data.message : error.message,
+        "error"
+      );
+      return false;
     }
   };

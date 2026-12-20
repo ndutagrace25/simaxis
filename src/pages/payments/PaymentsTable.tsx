@@ -15,10 +15,15 @@ import {
   Row,
   Col,
   Badge,
+  Modal,
+  Select,
+  Tag,
 } from "antd";
 import {
   getPayments,
   Payment,
+  PaymentStatusFilter,
+  reversePayment,
   setPaymentPagination,
 } from "../../features/payment/paymentSlice";
 import {
@@ -30,14 +35,31 @@ import {
 } from "@tabler/icons-react";
 import { isMobile } from "react-device-detect";
 import Swal from "sweetalert2";
+import { appSession } from "../../utils/appStorage";
 
 const PAGE_SIZE_OPTIONS = ["10", "50", "100"];
+
+const STATUS_OPTIONS: { value: PaymentStatusFilter; label: string }[] = [
+  { value: "", label: "All payments" },
+  { value: "active", label: "Not reversed" },
+  { value: "reversed", label: "Reversed" },
+];
+
+const MIN_REASON_LENGTH = 5;
+
+const formatDate = (value?: string | null) =>
+  value ? moment(value).format("MM/DD/YYYY HH:mm") : "";
 
 const PaymentsTable = () => {
   const [keyword, setKeyword] = useState<string>("");
   const [paymentsPage, setPaymentsPage] = useState(1);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [status, setStatus] = useState<PaymentStatusFilter>("");
+  // Payment whose "Reverse" form is open, and the form's state
+  const [reversing, setReversing] = useState<Payment | null>(null);
+  const [reversalReason, setReversalReason] = useState("");
+  const [submittingReversal, setSubmittingReversal] = useState(false);
   const [downloadingCsv, setDownloadingCsv] = useState(false);
   // Bumped by the refresh button so it always refetches, even when the
   // filters and page are already at their defaults.
@@ -61,6 +83,59 @@ const PaymentsTable = () => {
       amount: `KES ${item.amount}`,
     };
   });
+
+  const openReverseForm = (payment: Payment) => {
+    // Only Super Admins may reverse payments (also enforced by the API)
+    if (appSession.getUser()?.role !== "Super Admin") {
+      Swal.fire(
+        "Not authorized",
+        "You are not authorized to reverse payments",
+        "warning"
+      );
+      return;
+    }
+    setReversing(payment);
+    setReversalReason("");
+  };
+
+  const closeReverseForm = () => {
+    if (submittingReversal) return;
+    setReversing(null);
+    setReversalReason("");
+  };
+
+  const submitReversal = async () => {
+    if (!reversing) return;
+    setSubmittingReversal(true);
+    const ok = await dispatch(
+      reversePayment(reversing.id, reversalReason.trim())
+    );
+    setSubmittingReversal(false);
+    if (ok) {
+      setReversing(null);
+      setReversalReason("");
+      // The reversed payment no longer belongs in a "Not reversed" list
+      if (status === "active") setRefreshCount((count) => count + 1);
+    }
+  };
+
+  // Reversal details shown in the table and on mobile cards
+  const ReversalDetails = ({ payment }: { payment: Payment }) => (
+    <div style={{ maxWidth: 260 }}>
+      <div>
+        <small className="text-muted">By: </small>
+        <small className="fw-bold">{payment.reversed_by_name || "Unknown"}</small>
+      </div>
+      <div>
+        <small className="text-muted">On: </small>
+        <small>{formatDate(payment.reversed_at)}</small>
+      </div>
+      <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+        <small className="text-muted">Reason: </small>
+        <small>{payment.reversal_reason}</small>
+      </div>
+    </div>
+  );
   const columns = [
     {
       title: "Meter Number",
@@ -93,6 +168,32 @@ const PaymentsTable = () => {
       dataIndex: "payment_method",
       key: "payment_method",
     },
+    {
+      title: "Status",
+      key: "status",
+      render: (_: unknown, record: Payment) =>
+        record.is_reversed ? (
+          <Tag color="red">Reversed</Tag>
+        ) : (
+          <Tag color="green">Paid</Tag>
+        ),
+    },
+    {
+      title: "Reversal Details",
+      key: "reversal_details",
+      render: (_: unknown, record: Payment) =>
+        record.is_reversed ? <ReversalDetails payment={record} /> : "-",
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (_: unknown, record: Payment) =>
+        record.is_reversed ? null : (
+          <Button danger size="small" onClick={() => openReverseForm(record)}>
+            Reverse
+          </Button>
+        ),
+    },
   ];
 
   useEffect(() => {
@@ -103,10 +204,12 @@ const PaymentsTable = () => {
         limit: paymentsPageSize,
         startDate,
         endDate,
+        status,
       })
     );
   }, [
     dispatch,
+    status,
     endDate,
     keyword,
     paymentsPage,
@@ -120,6 +223,7 @@ const PaymentsTable = () => {
     setKeyword("");
     setStartDate("");
     setEndDate("");
+    setStatus("");
     setPaymentsPage(1);
     dispatch(
       setPaymentPagination({
@@ -137,6 +241,18 @@ const PaymentsTable = () => {
       setEndDate(value);
     }
 
+    setPaymentsPage(1);
+    dispatch(
+      setPaymentPagination({
+        total: totalPayments,
+        page: 1,
+        limit: paymentsPageSize,
+      })
+    );
+  };
+
+  const handleStatusChange = (value: PaymentStatusFilter) => {
+    setStatus(value);
     setPaymentsPage(1);
     dispatch(
       setPaymentPagination({
@@ -165,6 +281,10 @@ const PaymentsTable = () => {
         params.set("end_date", endDate);
       }
 
+      if (status) {
+        params.set("status", status);
+      }
+
       params.set("export_all", "true");
 
       const response = await axiosInstance.get(`/payments?${params.toString()}`);
@@ -182,6 +302,10 @@ const PaymentsTable = () => {
         "Phone Number",
         "Payment Code",
         "Meter Number",
+        "Status",
+        "Reversed By",
+        "Reversed At",
+        "Reversal Reason",
       ];
       const rows = exportPayments.map((item: Payment) => [
         moment(item.payment_date).format("MM/DD/YYYY HH:mm"),
@@ -190,6 +314,10 @@ const PaymentsTable = () => {
         item.phone_number,
         item.payment_code,
         item.meter_number,
+        item.is_reversed ? "Reversed" : "Paid",
+        item.is_reversed ? item.reversed_by_name : "",
+        item.is_reversed ? formatDate(item.reversed_at) : "",
+        item.is_reversed ? item.reversal_reason : "",
       ]);
 
       const csvContent = [headers, ...rows]
@@ -239,10 +367,19 @@ const PaymentsTable = () => {
             Payment Code: {paymentItem.payment_code}
           </small>
         </div>
-        <Badge
-          color={paymentItem.payment_method === "M-Pesa" ? "green" : "blue"}
-          text={paymentItem.payment_method}
-        />
+        <div className="text-end">
+          <Badge
+            color={paymentItem.payment_method === "M-Pesa" ? "green" : "blue"}
+            text={paymentItem.payment_method}
+          />
+          {paymentItem.is_reversed && (
+            <div className="mt-1">
+              <Tag color="red" className="me-0">
+                Reversed
+              </Tag>
+            </div>
+          )}
+        </div>
       </div>
 
       <Row gutter={[16, 8]}>
@@ -285,6 +422,27 @@ const PaymentsTable = () => {
             </div>
           </div>
         </Col>
+        {paymentItem.is_reversed ? (
+          <Col span={24}>
+            <div className="p-2 rounded" style={{ background: "#fff1f0" }}>
+              <small className="text-danger fw-bold d-block mb-1">
+                Payment reversed
+              </small>
+              <ReversalDetails payment={paymentItem} />
+            </div>
+          </Col>
+        ) : (
+          <Col span={24}>
+            <Button
+              danger
+              size="small"
+              block
+              onClick={() => openReverseForm(paymentItem)}
+            >
+              Reverse payment
+            </Button>
+          </Col>
+        )}
       </Row>
     </Card>
   );
@@ -367,6 +525,16 @@ const PaymentsTable = () => {
               value={endDate}
               onChange={(event) => handleDateChange("end", event.target.value)}
               min={startDate || undefined}
+            />
+          </div>
+
+          <div className={isMobile ? "w-100" : "filter-field"}>
+            <small className="text-muted d-block mb-1">Status</small>
+            <Select
+              className="w-100"
+              value={status}
+              onChange={handleStatusChange}
+              options={STATUS_OPTIONS}
             />
           </div>
 
@@ -484,6 +652,57 @@ const PaymentsTable = () => {
           )}
         </>
       )}
+
+      <Modal
+        title="Reverse payment"
+        open={!!reversing}
+        onCancel={closeReverseForm}
+        onOk={submitReversal}
+        okText="Mark as reversed"
+        okButtonProps={{
+          danger: true,
+          loading: submittingReversal,
+          disabled: reversalReason.trim().length < MIN_REASON_LENGTH,
+        }}
+        cancelButtonProps={{ disabled: submittingReversal }}
+        destroyOnClose
+      >
+        {reversing && (
+          <>
+            <p className="mb-2">
+              This payment will be marked as reversed and its amount will no
+              longer count in the revenue reports. This can't be undone.
+            </p>
+            <div className="mb-3 p-2 rounded bg-light">
+              <div>
+                <small className="text-muted">Meter: </small>
+                <small className="fw-bold">{reversing.meter_number}</small>
+              </div>
+              <div>
+                <small className="text-muted">Payment code: </small>
+                <small className="fw-bold">{reversing.payment_code}</small>
+              </div>
+              <div>
+                <small className="text-muted">Amount: </small>
+                <small className="fw-bold">KES {reversing.amount}</small>
+              </div>
+              <div>
+                <small className="text-muted">Date: </small>
+                <small>{formatDate(reversing.payment_date)}</small>
+              </div>
+            </div>
+            <div className="fw-bold mb-1">Reason for reversing</div>
+            <Input.TextArea
+              rows={4}
+              maxLength={1000}
+              showCount
+              value={reversalReason}
+              onChange={(e) => setReversalReason(e.target.value)}
+              placeholder="e.g. M-Pesa transaction was reversed by Safaricom"
+            />
+          </>
+        )}
+      </Modal>
     </div>
   );
 };
