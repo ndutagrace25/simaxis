@@ -18,6 +18,7 @@ import {
   IconPlugConnected,
   IconReceipt2,
   IconTags,
+  IconTrendingUp,
   IconUserPlus,
   IconUsers,
   IconWorldSearch,
@@ -45,8 +46,9 @@ const ADMIN_ICONS: Record<string, ReactNode> = {
   "10": <IconReceipt2 {...ICON_PROPS} />,
   "12": <IconDeviceMobileBolt {...ICON_PROPS} />,
   "13": <IconTags {...ICON_PROPS} />,
+  "14": <IconTrendingUp {...ICON_PROPS} />,
 };
-const REPORT_KEYS = ["7", "8", "9", "12", "10"];
+const REPORT_KEYS = ["7", "14", "8", "9", "12", "10"];
 
 interface Section {
   key: string;

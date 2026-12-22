@@ -665,3 +665,103 @@ body {
 .payment-row-reversed > td {
   background: #fff8f7 !important;
 }
+
+/* ---------- Predictions page ---------- */
+.predictions-page .pred-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.predictions-page .pred-stat {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-top: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+.predictions-page .pred-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.predictions-page .pred-stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  margin: 4px 0 2px;
+}
+.predictions-page .pred-stat-foot {
+  min-height: 22px;
+}
+.predictions-page .pred-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.predictions-page .pred-change.up {
+  color: #16a34a;
+}
+.predictions-page .pred-change.down {
+  color: #dc2626;
+}
+.predictions-page .pred-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 12px;
+}
+.predictions-page .pred-card {
+  padding: 16px 18px;
+}
+.predictions-page .pred-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-900);
+  margin-bottom: 8px;
+}
+.predictions-page .pred-accuracy {
+  border-top: 1px solid var(--outline);
+  margin-top: 8px;
+  padding-top: 10px;
+}
+.predictions-page .pred-accuracy .ant-collapse-header,
+.predictions-page .pred-accuracy .ant-collapse-content-box {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.pred-tooltip {
+  background: #fff;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+.predictions-page .pred-forecast-item {
+  border-bottom: 1px solid var(--outline);
+  padding: 10px 0;
+}
+.predictions-page .pred-forecast-item:last-child {
+  border-bottom: none;
+}
+@media (max-width: 576px) {
+  .predictions-page .pred-grid {
+    grid-template-columns: 1fr;
+  }
+  .predictions-page .pred-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .predictions-page .pred-stat {
+    padding: 10px 12px;
+  }
+  .predictions-page .pred-stat-value {
+    font-size: 1.1rem;
+  }
+  .predictions-page .pred-card {
+    padding: 12px;
+  }
+}

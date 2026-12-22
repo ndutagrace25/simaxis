@@ -11,6 +11,7 @@ import {
   WebsiteTokenChecksTable,
 } from "./tokens";
 import { RevenueReport } from "./revenue";
+import { PredictionsReport } from "./predictions";
 import PriceCategoriesTable from "./priceCategories/PriceCategoriesTable";
 import { appSession } from "../utils/appStorage";
 
@@ -91,6 +92,15 @@ export const getAdminTabItems = (
       key: "13",
       label: "Price Categories",
       children: <PriceCategoriesTable />,
+    });
+  }
+
+  // Growth and revenue predictions: Super Admins only
+  if (user?.role === "Super Admin") {
+    items.push({
+      key: "14",
+      label: "Predictions",
+      children: <PredictionsReport />,
     });
   }
 
