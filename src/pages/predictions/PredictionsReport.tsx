@@ -104,6 +104,7 @@ const CHART_MONTHS = 18; // history shown on the charts
 // Too early in a month, the month-to-date pace says little
 const MIN_DAYS_FOR_PACE = 7;
 const SI_MAXIS_SHARE = 0.085; // 85% of the 10% after KPLC
+const ESPERANZA_SHARE = 0.015; // 15% of the 10% after KPLC
 
 const COLORS = {
   actual: "#1d6a96",
@@ -694,10 +695,14 @@ const PredictionsReport = () => {
             <div className="pred-card-title mb-0">Month-by-month forecast</div>
             <div className="small text-muted">
               Next {horizon} months:{" "}
-              <b className="text-dark">{kes(totalForecastRevenue)}</b> revenue,
-              of which Si-Maxis share ≈{" "}
+              <b className="text-dark">{kes(totalForecastRevenue)}</b> revenue
+              · Si-Maxis ≈{" "}
               <b className="text-dark">
                 {kes(totalForecastRevenue * SI_MAXIS_SHARE)}
+              </b>{" "}
+              · Esperanza ≈{" "}
+              <b className="text-dark">
+                {kes(totalForecastRevenue * ESPERANZA_SHARE)}
               </b>
             </div>
           </div>
@@ -736,6 +741,10 @@ const PredictionsReport = () => {
                     <span className="text-muted small">Si-Maxis share</span>
                     <span>{kes(r.revenue.predicted * SI_MAXIS_SHARE)}</span>
                   </div>
+                  <div className="d-flex justify-content-between">
+                    <span className="text-muted small">Esperanza share</span>
+                    <span>{kes(r.revenue.predicted * ESPERANZA_SHARE)}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -744,7 +753,7 @@ const PredictionsReport = () => {
               size="small"
               rowKey="month"
               pagination={false}
-              scroll={{ x: 640 }}
+              scroll={{ x: 760 }}
               dataSource={forecastRows}
               columns={[
                 {
@@ -796,6 +805,15 @@ const PredictionsReport = () => {
                   render: (_: unknown, r: any) => (
                     <span className="text-nowrap">
                       {kes(r.revenue.predicted * SI_MAXIS_SHARE)}
+                    </span>
+                  ),
+                },
+                {
+                  title: "Esperanza share (1.5%)",
+                  align: "right" as const,
+                  render: (_: unknown, r: any) => (
+                    <span className="text-nowrap">
+                      {kes(r.revenue.predicted * ESPERANZA_SHARE)}
                     </span>
                   ),
                 },
